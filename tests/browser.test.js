@@ -1,0 +1,54 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const {pathToFileURL} = require("node:url");
+const {chromium} = require(process.env.PLAYWRIGHT_PATH || "playwright");
+(async()=>{
+  const options={headless:true};
+  if(process.env.CHROME_PATH) options.executablePath=process.env.CHROME_PATH;
+  const browser=await chromium.launch(options);
+  try{
+    const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,offline:true,reducedMotion:"reduce"});
+    const page=await context.newPage();
+    const errors=[],external=[];
+    page.on("pageerror",e=>errors.push(String(e)));
+    page.on("request",r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
+    const root=path.resolve(__dirname,"..");
+    await page.goto(pathToFileURL(path.join(root,"index.html")).href);
+    await page.locator(".step").first().waitFor();
+    assert.equal(await page.locator(".scenario").count(),4);
+    assert.equal(await page.locator(".step").count(),5);
+    assert.equal(await page.locator("#percent").innerText(),"0%");
+    if(process.env.SAVE_SCREENSHOTS)await page.screenshot({path:path.join(root,"docs","interface.jpg"),type:"jpeg",quality:78,fullPage:true});
+    await page.locator(".step input").nth(0).check();
+    await page.locator(".step input").nth(1).check();
+    assert.equal(await page.locator("#percent").innerText(),"40%");
+    await page.reload();
+    assert.equal(await page.locator("#percent").innerText(),"40%");
+    await page.locator('[data-scenario="account"]').click();
+    assert.equal(await page.locator("#scenario-title").innerText(),"Взлом аккаунта");
+    assert.equal(await page.locator("#percent").innerText(),"0%");
+    for(let i=0;i<5;i++)await page.locator(".step input").nth(i).check();
+    assert.equal(await page.locator("#percent").innerText(),"100%");
+    assert.equal(await page.locator("#done").isVisible(),true);
+    if(process.env.SAVE_SCREENSHOTS)await page.screenshot({path:path.join(root,"docs","completed.jpg"),type:"jpeg",quality:78,fullPage:true});
+    const downloadPromise=page.waitForEvent("download");
+    await page.locator("#export").click();
+    const download=await downloadPromise;
+    const report=await fs.readFile(await download.path(),"utf8");
+    assert.ok(report.includes("5 из 5 (100%)"));
+    assert.equal(report.split("\n").filter(l=>l.startsWith("[x]")).length,5);
+    page.once("dialog",d=>d.accept());
+    await page.locator("#reset").click();
+    assert.equal(await page.locator("#percent").innerText(),"0%");
+    await page.locator('[data-scenario="phishing"]').click();
+    assert.equal(await page.locator("#percent").innerText(),"40%");
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    if(process.env.SAVE_SCREENSHOTS)await page.screenshot({path:path.join(root,"docs","mobile.jpg"),type:"jpeg",quality:75,fullPage:true});
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+    console.log("PASS — 4 сценария, прогресс, сохранение, переключение, 100%, отчёт, сброс, мобильная ширина, отсутствие ошибок и сетевых запросов.");
+    await context.close();
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});
+

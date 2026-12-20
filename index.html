@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Интерактивный кризисный план действий при кибератаке">
+<title>КиберПлан — помощь при кибератаке</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner"><a class="brand" href="#main"><span class="brand-symbol" aria-hidden="true">К</span>КиберПлан</a><span class="offline"><span></span> Работает офлайн</span></div>
+</header>
+<main id="main" class="wrap">
+  <section class="intro">
+    <h1>Что делать при кибератаке?</h1>
+    <p>Выбери ситуацию и выполняй безопасные действия по порядку. Отмечай сделанное — прогресс сохранится на этом устройстве.</p>
+  </section>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Выбери ситуацию</h2>
+      <div class="scenarios" id="scenarios" aria-label="Сценарии киберинцидентов"></div>
+      <div class="privacy"><strong>Твоя приватность</strong><p>Приложение не запрашивает пароли, номера карт или другие личные данные. Отметки хранятся только в браузере, если он разрешает локальное хранение.</p></div>
+    </aside>
+    <section class="panel" aria-labelledby="scenario-title">
+      <div class="panel-head">
+        <div><p id="scenario-type" class="eyebrow">План реагирования</p><h2 id="scenario-title"></h2><p id="scenario-description"></p></div>
+        <div class="score" aria-live="polite"><span id="percent">0%</span><small id="count">0 из 5</small></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Выполнение плана" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
+      <div class="urgent"><strong>Первое действие</strong><p id="urgent-text"></p></div>
+      <div id="steps" class="steps"></div>
+      <div id="done" class="done" hidden role="status">План отмечен полностью. Если проблема сохраняется, обратись к службе поддержки или специалисту.</div>
+      <div class="actions"><button id="export" class="primary" type="button">Скачать отчёт</button><button id="reset" class="secondary" type="button">Сбросить отметки</button><span id="feedback" role="status"></span></div>
+    </section>
+  </div>
+  <section class="flow" aria-label="Общая схема реагирования">
+    <h2>Общая схема действий</h2>
+    <div class="flow-grid">
+      <article><span class="phase">1</span><div><h3>Остановить</h3><p>Прекратить опасное взаимодействие и ограничить ущерб.</p></div></article>
+      <div class="arrow" aria-hidden="true">→</div>
+      <article><span class="phase">2</span><div><h3>Сообщить и проверить</h3><p>Связаться с официальной поддержкой, зафиксировать признаки.</p></div></article>
+      <div class="arrow" aria-hidden="true">→</div>
+      <article><span class="phase">3</span><div><h3>Восстановить</h3><p>Вернуть доступ безопасным способом и усилить защиту.</p></div></article>
+    </div>
+  </section>
+  <footer><p>Учебный помощник, не антивирус и не служба реагирования. При рабочем или учебном инциденте следуй правилам организации.</p><details><summary>Источники рекомендаций</summary><ul><li><a href="https://www.cisa.gov/sites/default/files/2024-09/Secure-Our-World-4-Easy-Ways-Stay-Safe-Online-Tip-Sheet.pdf" target="_blank" rel="noopener noreferrer">CISA: безопасное поведение в интернете</a></li><li><a href="https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account" target="_blank" rel="noopener noreferrer">FTC: восстановление взломанного аккаунта</a></li><li><a href="https://www.ncsc.gov.uk/section/respond-recover/sole-ransomware-attack" target="_blank" rel="noopener noreferrer">NCSC: реагирование на программу-вымогатель</a></li></ul></details></footer>
+</main>
+</body>
+</html>
